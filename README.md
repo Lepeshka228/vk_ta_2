@@ -1,4 +1,4 @@
-# ClickHouse Single-node Helm Chart (Example)
+# ClickHouse Single-node Helm Chart
 
 Это простая Helm Chart конфигурация для автоматического развертывания single-инсталляции ClickHouse в Kubernetes.
 
