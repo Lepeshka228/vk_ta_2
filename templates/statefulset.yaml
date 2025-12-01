@@ -1,0 +1,59 @@
+{{- /*
+StatefulSet to run a single ClickHouse Pod. We use StatefulSet because ClickHouse is stateful and
+may benefit from stable network identity and persistent storage.
+Replica count is controlled by .Values.replicaCount and defaults to 1 (single-installation).
+*/ -}}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "clickhouse-single.fullname" . }}
+  labels:
+    app: {{ include "clickhouse-single.name" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "clickhouse-single.name" . }}
+  serviceName: {{ include "clickhouse-single.fullname" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "clickhouse-single.name" . }}
+    spec:
+      containers:
+        - name: clickhouse
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["--config-file=/etc/clickhouse-server/config.d/custom.xml"]
+          ports:
+            - containerPort: 8123
+              name: http
+            - containerPort: 9000
+              name: tcp
+          env:
+            - name: MAX_CONNECTIONS
+              value: "{{ .Values.maxConnections }}"
+          volumeMounts:
+            - name: config
+              mountPath: /etc/clickhouse-server/config.d
+            {{- if .Values.persistence.enabled }}
+            - name: data
+              mountPath: /var/lib/clickhouse
+            {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "clickhouse-single.fullname" . }}
+  {{- if .Values.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size }}
+        {{- if .Values.persistence.storageClass }}
+        storageClassName: "{{ .Values.persistence.storageClass }}"
+        {{- end }}
+  {{- end }}

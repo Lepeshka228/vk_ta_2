@@ -1,0 +1,44 @@
+# Default values for clickhouse-single chart
+# параметры можно изменять при helm install (upgrade) через --set
+
+# кол-во реплик
+replicaCount: 1
+
+# образ и версия ClickHouse
+image:
+  repository: clickhouse/clickhouse-server
+  # default tag
+  tag: "23.8.1"
+  pullPolicy: IfNotPresent
+
+# http и tcp порты
+service:
+  type: ClusterIP
+  port: 8123
+  tcp_port: 9000
+
+resources: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# ClickHouse configuration (small, single-node)
+clickhouseConfig:
+  # The main configuration sections will be merged into the /etc/clickhouse-server/config.d directory via ConfigMap.
+  users: {} # users are provided via Kubernetes Secret (see below)
+
+# Users: list of users to create. Each entry: name: passwordPlain (will be stored in Secret)
+users:
+  default: "default_password"
+  reader: "reader_password"
+
+# Whether to create a Kubernetes Secret for users.
+createUserSecret: true
+
+persistence:
+  enabled: false
+  size: 10Gi
+  storageClass: ""
+
+# ClickHouse server settings that are convenient to tune via Helm values:
+maxConnections: 1024

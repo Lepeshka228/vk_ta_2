@@ -1,0 +1,7 @@
+# Метаданные
+apiVersion: v2
+name: clickhouse-single
+description: Простой helm chart для деплоя single-node ClickHouse БД на kubernetes.
+type: application
+version: 0.1.0
+appVersion: "23.8.1" # default appVersion, can be overridden via values
